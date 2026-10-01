@@ -7,9 +7,12 @@ constraint satisfaction, feasibility, and objective value.
 
 This is the benchmark and oracle released with the paper *From Errors to Proofs:
 Minimal-Core-Guided Repair for Neuro-Symbolic Constraint Solving* (IJCAI-ECAI 2026,
-LogiSymb workshop). It is designed to measure the fidelity of language-model
+LogiSymb workshop; [arXiv:2608.14771](https://arxiv.org/abs/2608.14771)). It is designed to measure the fidelity of language-model
 autoformalization and to evaluate LLM + solver pipelines against prompting baselines with
 an exact, leakage-free ground truth.
+
+- Paper: https://arxiv.org/abs/2608.14771
+- Dataset on Hugging Face: https://huggingface.co/datasets/skelfresearch/minimal-core-benchmark
 
 ## What is in here
 
@@ -27,7 +30,7 @@ an exact, leakage-free ground truth.
   team assignment (11), seating (9), timetabling (9), Latin square (6).
 - **Variants**: feasible (25), tight (17, numerically tight but solvable),
   infeasible (14, the correct behavior is to report unsatisfiability), stress (11, larger),
-  xl (10, 60–120 decision variables, feasibility-only).
+  xl (10, 20 to 120 decision variables, feasibility-only).
 - **Ground truth**: 63 feasible, 14 infeasible.
 
 ### The decision contract
@@ -95,6 +98,9 @@ If you use this benchmark, please cite:
                Neuro-Symbolic Constraint Solving},
   author    = {Sarkar, Dipankar},
   booktitle = {IJCAI-ECAI 2026 Workshop on Logic and Symbolic Reasoning (LogiSymb)},
-  year      = {2026}
+  year      = {2026},
+  eprint    = {2608.14771},
+  archivePrefix = {arXiv},
+  url       = {https://arxiv.org/abs/2608.14771}
 }
 ```
