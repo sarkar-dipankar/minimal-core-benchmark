@@ -1,5 +1,7 @@
 # Minimal-Core Benchmark
 
+[![License](https://img.shields.io/github/license/sarkar-dipankar/minimal-core-benchmark)](LICENSE)
+
 A benchmark of **77 constraint-satisfaction and optimization instances** across seven
 domains, each paired with a natural-language description and a machine-checkable
 specification, together with a **deterministic oracle** that scores any assignment for
@@ -87,6 +89,15 @@ label on all 77 instances (checked with clingo 5.8.0).
 ## License
 
 Released under the MIT License (see `LICENSE`).
+
+## Releasing
+
+To cut a release:
+
+1. Move the entries under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md) into a new `## [X.Y.Z] - YYYY-MM-DD` section and add its compare link.
+2. Tag that commit `vX.Y.Z` and push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+
+The release workflow then creates the GitHub Release with that CHANGELOG section as its notes. It fails if the section is missing.
 
 ## Citation
 
