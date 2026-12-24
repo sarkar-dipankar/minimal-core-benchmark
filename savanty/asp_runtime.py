@@ -11,8 +11,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-import clingo
-
 
 @dataclass
 class ClingoResult:
@@ -39,6 +37,9 @@ def run_clingo(program: str, time_limit: float | None = None) -> ClingoResult:
     Solving is bounded by ``time_limit`` (default ``SOLVE_TIME_LIMIT``); on timeout the result
     carries ``error`` so callers treat it as "could not decide", never as UNSAT.
     """
+    # The scoring oracle re-exports parse_assign_atoms without needing a solver.
+    import clingo
+
     limit = time_limit if time_limit is not None else SOLVE_TIME_LIMIT
     is_opt = "#minimize" in program or "#maximize" in program
     # Optimisation: cap reported models — clingo reaches the optimum within a few improving
