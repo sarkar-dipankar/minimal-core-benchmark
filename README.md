@@ -45,7 +45,9 @@ packing are all just sets of `assign` atoms).
 
 ## Installation
 
-Requires Python 3.10+ and [clingo](https://potassco.org/clingo/):
+Scoring assignments with `benchmark.verify` requires only the Python 3.10+ standard library.
+Install [clingo](https://potassco.org/clingo/) only to recompute labels with
+`benchmark.reference` or regenerate the dataset with `benchmark.build_dataset`.
 
 ```bash
 pip install clingo
