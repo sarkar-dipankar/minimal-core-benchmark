@@ -1,0 +1,27 @@
+task: minimal_core
+custom_dataset: !function utils.load_dataset
+test_split: test
+output_type: generate_until
+num_fewshot: 0
+doc_to_text: prompt
+doc_to_target: ""
+process_results: !function utils.process_results
+generation_kwargs:
+  do_sample: false
+  max_gen_toks: 4096
+  until: ["</s>", "<|im_end|>", "<|endoftext|>"]
+metric_list:
+  - metric: feasibility_accuracy
+    aggregation: mean
+    higher_is_better: true
+  - metric: csr
+    aggregation: mean
+    higher_is_better: true
+  - metric: fabricated_rate
+    aggregation: mean
+    higher_is_better: false
+  - metric: optimality_gap
+    aggregation: mean
+    higher_is_better: false
+metadata:
+  version: 1.0
