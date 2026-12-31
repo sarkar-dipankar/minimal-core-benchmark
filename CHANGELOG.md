@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Inspect AI and lm-evaluation-harness tasks with shared assignment scoring (#3).
 - 77 constraint-satisfaction and optimization instances across seven domains, each
   with a natural-language description and a machine-checkable specification.
 - Deterministic, LLM-independent oracle that scores assignments for constraint

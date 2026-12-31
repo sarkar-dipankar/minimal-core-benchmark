@@ -83,6 +83,46 @@ print(ground_truth(spec)["feasible"])        # False — 4-clique needs 4 colors
 explicit infeasibility report); committing to any assignment on an infeasible instance is
 scored as a fabricated solution.
 
+## Evaluate a language model
+
+Both integrations use the local problem files and the same scorer. The model
+receives the natural-language description and the allowed values for each
+variable. It should return one atom such as `assign(w1_d1,on).` per variable,
+or just `INFEASIBLE`. The scorer reads atoms as text and calls `verify`.
+Blank replies, extra prose, repeated or missing variables, unknown names and
+out-of-domain values fail the format check. Only an explicit infeasibility
+report earns credit on an infeasible instance.
+
+Run either example from the repository root. Both use an offline mock model to
+check the setup. For real scores, replace the mock with your configured model.
+
+**Inspect AI** (Python 3.11+, tested with 0.3.298) reports overall means and
+breakdowns by variant. Replace `mockllm/model` with a provider/model name.
+
+```bash
+python -m pip install inspect-ai
+PYTHONPATH=. inspect eval integrations/inspect/minimal_core.py --model mockllm/model
+```
+
+**LM Evaluation Harness** (tested with 0.4.13) reports overall means. To limit
+the evaluation to a variant, add e.g. `--metadata '{"variant":"tight"}'`.
+
+```bash
+python -m pip install lm-eval
+PYTHONPATH=. lm-eval run --include_path integrations/lm_eval --tasks minimal_core --model dummy
+```
+
+| Metric | Samples included |
+|---|---|
+| `feasibility_accuracy` | All 77. A valid solution or a correct infeasibility report scores 1. |
+| `csr` | The 63 feasible instances. Mean fraction of hard constraints satisfied. Round each rate to four decimals and count format failures as zero. |
+| `fabricated_rate` | The 14 infeasible instances. Any assignment atom counts as a fabricated solution, even alongside an infeasibility report. |
+| `optimality_gap` | Valid solutions to optimization instances only. Regret divided by the absolute optimum (or 1 for zero). Lower is better. |
+
+The different sample counts are intentional. A run without a valid optimization
+solution has no defined gap. To check the scorer against the shipped answers
+without installing either harness, run `python -m unittest discover -s tests`.
+
 ## Reproducibility check
 
 Recomputing the feasibility label of every instance from its spec agrees with the shipped
