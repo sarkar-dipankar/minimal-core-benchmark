@@ -85,6 +85,18 @@ scored as a fabricated solution.
 
 ## Reproducibility check
 
+With clingo installed, compare the regenerated dataset with the shipped files without
+overwriting them.
+
+```bash
+python -m benchmark.build_dataset --check
+```
+
+The check compares feasibility, optimal values, constraints, variables and domains.
+It verifies each new feasible assignment because different solver versions may choose
+different witnesses. It exits with status 1 on a difference, a missing or extra JSON file,
+or an invalid witness. Omit `--check` to regenerate the files on disk.
+
 Recomputing the feasibility label of every instance from its spec agrees with the shipped
 label on all 77 instances (checked with clingo 5.8.0).
 

@@ -5,13 +5,16 @@ Run:  .venv/bin/python -m benchmark.build_dataset
 
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 
 from benchmark.generators import all_instances
 from benchmark.reference import ground_truth
+from benchmark.verify import verify
 
 PROBLEMS_DIR = Path(__file__).parent / "problems"
+CHECK_FIELDS = ("feasible", "optimal_value", "constraints", "variables", "domains")
 
 
 def build(write: bool = True) -> list[dict]:
@@ -43,6 +46,41 @@ def build(write: bool = True) -> list[dict]:
     return labelled
 
 
+def compare_dataset(labelled: list[dict], directory: Path) -> list[str]:
+    """Compare regenerated labels and problem data without changing the shipped files."""
+    differences = []
+    files = {path.stem: path for path in directory.glob("*.json")}
+    for spec in labelled:
+        name = spec["id"]
+        # Different solver versions may choose different optimal assignments.
+        if spec["feasible"]:
+            result = verify(spec, spec["_reference_witness"])
+            if not result.feasible or result.objective != spec["optimal_value"]:
+                differences.append(f"{name}: _reference_witness failed verification")
+
+        path = files.pop(name, None)
+        if path is None:
+            differences.append(f"{name}: missing file")
+            continue
+        try:
+            shipped = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as error:
+            differences.append(f"{name}: cannot read JSON: {error}")
+            continue
+        if not isinstance(shipped, dict):
+            differences.append(f"{name}: expected a JSON object")
+            continue
+        for field in ("id", *CHECK_FIELDS):
+            actual = shipped.get(field, object())
+            expected = spec[field]
+            # JSON true and false are distinct from the numbers 1 and 0.
+            if actual != expected or isinstance(actual, bool) != isinstance(expected, bool):
+                differences.append(f"{name}: {field} differs")
+
+    differences.extend(f"{name}: extra file" for name in sorted(files))
+    return differences
+
+
 def summary(labelled: list[dict]) -> str:
     from collections import Counter
 
@@ -56,7 +94,23 @@ def summary(labelled: list[dict]) -> str:
     return "\n".join(lines)
 
 
-if __name__ == "__main__":
-    labelled = build(write=True)
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Regenerate the benchmark dataset.")
+    parser.add_argument("--check", action="store_true", help="compare with the shipped JSON without writing")
+    args = parser.parse_args(argv)
+    labelled = build(write=not args.check)
+    if args.check:
+        differences = compare_dataset(labelled, PROBLEMS_DIR)
+        if differences:
+            print("\n".join(differences))
+            return 1
+        print(f"{len(labelled)} instances match ({', '.join(CHECK_FIELDS)}).")
+        return 0
+
     print(summary(labelled))
     print(f"\nWrote {len(labelled)} problems to {PROBLEMS_DIR}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
