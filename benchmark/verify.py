@@ -151,7 +151,11 @@ def objective_value(spec: dict, assignment: Assignment) -> float | None:
 
 
 def verify(spec: dict, assignment: Assignment | None) -> VerifyResult:
-    """Score ``assignment`` against ``spec``. The single ground-truth oracle."""
+    """Score ``assignment`` against ``spec``. The single ground-truth oracle.
+
+    Unknown variables are reported and make the result infeasible, but do
+    not contribute to constraint counts or change coverage of spec variables.
+    """
     if assignment is None:
         assignment = {}
     variables = spec.get("variables", [])
@@ -170,6 +174,12 @@ def verify(spec: dict, assignment: Assignment | None) -> VerifyResult:
             fully_assigned = False
             violations.append(f"out_of_domain: {var}={val} not in {domains[var]}")
 
+    # Reject invented variables without letting them influence the oracle.
+    declared = set(variables)
+    unknown = [var for var in assignment if var not in declared]
+    violations.extend(f"unknown_variable: {var}" for var in unknown)
+    assignment = {var: value for var, value in assignment.items() if var in declared}
+
     # 2) Declared hard constraints.
     constraints = spec.get("constraints", [])
     hard_total = len(constraints)
@@ -184,7 +194,7 @@ def verify(spec: dict, assignment: Assignment | None) -> VerifyResult:
         else:
             violations.append(detail)
 
-    feasible = fully_assigned and hard_satisfied == hard_total
+    feasible = fully_assigned and not unknown and hard_satisfied == hard_total
     obj = objective_value(spec, assignment) if feasible else None
 
     return VerifyResult(

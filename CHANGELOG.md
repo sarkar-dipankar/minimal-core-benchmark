@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   entries in the citations.
 
 ### Fixed
+- The oracle counts only spec variables in unscoped count constraints and reports unknown variables (#7).
 - The oracle (`benchmark.verify`) imports without clingo installed (#6).
 
 [Unreleased]: https://github.com/sarkar-dipankar/minimal-core-benchmark/commits/main
