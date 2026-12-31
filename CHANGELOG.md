@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `python -m benchmark.build_dataset --check` compares regenerated labels with the shipped files without writing (#9).
 - 77 constraint-satisfaction and optimization instances across seven domains, each
   with a natural-language description and a machine-checkable specification.
 - Deterministic, LLM-independent oracle that scores assignments for constraint
