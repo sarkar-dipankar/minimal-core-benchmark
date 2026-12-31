@@ -1,1 +1,1 @@
-clingo>=5.6
+clingo>=5.8.3
