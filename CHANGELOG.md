@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   entries in the citations.
 
 ### Fixed
+- The reference encoder rejects ids and values that aren't safe ASP constants instead of mis-encoding them (#8).
 - The oracle (`benchmark.verify`) imports without clingo installed (#6).
 
 [Unreleased]: https://github.com/sarkar-dipankar/minimal-core-benchmark/commits/main

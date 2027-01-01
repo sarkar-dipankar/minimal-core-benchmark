@@ -11,14 +11,19 @@ exactly matching the canonical representation the oracle (``verify.py``) consume
 
 from __future__ import annotations
 
+import re
+
 from benchmark.verify import objective_value, parse_assign_atoms
 from savanty.asp_runtime import run_clingo
 
 
 def _t(x) -> str:
-    """Render a spec id/value as a safe ASP constant term (lowercase identifier)."""
-    s = str(x)
-    return s
+    """Render an integer or an ASP identifier starting with a lowercase ASCII letter."""
+    if type(x) is int:  # Booleans are not ASP integers.
+        return str(x)
+    if isinstance(x, str) and re.fullmatch(r"[a-z][A-Za-z0-9_]*", x):
+        return x
+    raise ValueError(f"not a safe ASP constant: {x!r}")
 
 
 def spec_to_asp(spec: dict, with_objective: bool = True) -> str:
